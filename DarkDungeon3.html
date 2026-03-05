@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dark Dungeon Roguelike</title>
+
+<style>
+body{
+margin:0;
+background:#000;
+color:#00ff9d;
+font-family:monospace;
+text-align:center;
+}
+
+canvas{
+border:3px solid #00ff9d;
+image-rendering: pixelated;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Dark Dungeon Roguelike</h2>
+<p>Move: WASD | Attack: Space</p>
+
+<canvas id="game" width="640" height="480"></canvas>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const tile=32;
+
+let player={x:2,y:2,hp:100};
+
+let monsters=[
+{x:8,y:4,hp:30,type:"goblin"},
+{x:12,y:5,hp:40,type:"skeleton"}
+];
+
+let gold=[
+{x:6,y:3},
+{x:14,y:6}
+];
+
+let score=0;
+let attackFrame=0;
+
+const map=[
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+function drawFloor(x,y){
+ctx.fillStyle="#1a1a1a";
+ctx.fillRect(x*tile,y*tile,tile,tile);
+ctx.fillStyle="#222";
+ctx.fillRect(x*tile+4,y*tile+4,24,24);
+}
+
+function drawWall(x,y){
+ctx.fillStyle="#444";
+ctx.fillRect(x*tile,y*tile,tile,tile);
+ctx.fillStyle="#666";
+ctx.fillRect(x*tile+6,y*tile+6,20,20);
+}
+
+function drawPlayer(){
+let px=player.x*tile;
+let py=player.y*tile;
+
+ctx.fillStyle="#00e5ff";
+ctx.fillRect(px+8,py+6,16,20);
+
+ctx.fillStyle="#fff";
+ctx.fillRect(px+12,py+10,4,4);
+ctx.fillRect(px+16,py+10,4,4);
+
+if(attackFrame>0){
+ctx.fillStyle="yellow";
+ctx.fillRect(px+22,py+12,10,4);
+attackFrame--;
+}
+}
+
+function drawMonster(m){
+
+let px=m.x*tile;
+let py=m.y*tile;
+
+if(m.type=="goblin"){
+ctx.fillStyle="#4cff4c";
+}else{
+ctx.fillStyle="#ddd";
+}
+
+ctx.fillRect(px+6,py+8,20,18);
+
+ctx.fillStyle="#000";
+ctx.fillRect(px+10,py+12,4,4);
+ctx.fillRect(px+16,py+12,4,4);
+}
+
+function drawGold(g){
+ctx.fillStyle="gold";
+ctx.fillRect(g.x*tile+10,g.y*tile+10,12,12);
+}
+
+function draw(){
+
+ctx.fillStyle="black";
+ctx.fillRect(0,0,640,480);
+
+for(let y=0;y<map.length;y++){
+for(let x=0;x<map[y].length;x++){
+
+if(map[y][x]==1)
+drawWall(x,y);
+else
+drawFloor(x,y);
+
+}
+}
+
+gold.forEach(drawGold);
+
+monsters.forEach(m=>{
+if(m.hp>0)
+drawMonster(m);
+});
+
+drawPlayer();
+
+ctx.fillStyle="white";
+ctx.fillText("HP:"+player.hp+"   Gold:"+score,10,470);
+
+}
+
+function move(dx,dy){
+
+let nx=player.x+dx;
+let ny=player.y+dy;
+
+if(map[ny][nx]==0){
+player.x=nx;
+player.y=ny;
+}
+
+gold.forEach((g,i)=>{
+if(g.x==player.x && g.y==player.y){
+score++;
+gold.splice(i,1);
+}
+});
+
+}
+
+function attack(){
+
+attackFrame=10;
+
+monsters.forEach(m=>{
+if(Math.abs(m.x-player.x)<=1 && Math.abs(m.y-player.y)<=1){
+m.hp-=15;
+}
+});
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(e.key=="w") move(0,-1);
+if(e.key=="s") move(0,1);
+if(e.key=="a") move(-1,0);
+if(e.key=="d") move(1,0);
+
+if(e.code=="Space") attack();
+
+});
+
+function loop(){
+draw();
+requestAnimationFrame(loop);
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
